@@ -1,10 +1,66 @@
-## CS 340 Portfolio Reflection
+# Animal Shelter Explorer
 
-### How do you write programs that are maintainable, readable, and adaptable?
-I write programs that are maintainable and readable by organizing code into clear sections and using meaningful variable and function names. In this project, I used a CRUD Python module to separate the database logic from the dashboard code. This made the program easier to understand and update without affecting other parts of the system. The advantage of this approach is that the same CRUD module can be reused in other applications that require database interaction, such as future dashboards or backend systems.
+An interactive Python dashboard for exploring animal shelter records using Dash, Plotly, and MongoDB. The original notebook was developed during SNHU CS-340; the standalone companion demonstrates the same data exploration concepts with a modern, reproducible synthetic-data demo.
 
-### How do you approach a problem as a computer scientist?
-I approach problems by breaking them down into smaller steps and solving each part one at a time. For this project, I first focused on connecting to the database, then building the dashboard layout, and finally connecting everything using callbacks and queries. This approach helped ensure that each part worked before combining everything together. Compared to previous assignments, this project required integrating multiple technologies, which made the problem-solving process more structured and iterative.
+## What it does
 
-### What do computer scientists do, and why does it matter?
-Computer scientists design and build systems that help organizations store, manage, and analyze data. In this project, the dashboard allows a company like Grazioso Salvare to quickly filter and visualize animal data, which improves efficiency and decision-making. This type of work matters because it helps turn large amounts of data into useful information that can support real-world decisions.
+- Browse animal records in a sortable table.
+- Filter by animal type and search breeds.
+- Visualize breed frequencies and record locations.
+- Run immediately with fictional example records, or connect to a MongoDB collection you control.
+
+The demo records and coordinates are synthetic; this tool is illustrative and does not make real-world rescue suitability recommendations.
+
+## Quick start
+
+Requires Python 3.10 or later; CI uses Python 3.12.
+
+```bash
+python -m venv .venv
+# Activate the virtual environment for your platform
+python -m pip install -r requirements.txt
+python dashboard.py
+```
+
+Open `http://127.0.0.1:8050` in your browser. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`; on macOS/Linux, use `source .venv/bin/activate`. No database or credentials are required for demo mode.
+
+## Optional MongoDB connection
+
+Set the following environment variables locally, using an account with read-only access to your own data:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Unset | MongoDB connection string; unset enables synthetic demo |
+| `MONGODB_DB` | `aac` | Database name |
+| `MONGODB_COLLECTION` | `animals` | Collection name |
+
+The companion reads up to 2,000 records and projects `name`, `animal_type`, `breed`, `outcome_type`, `location_lat`, and `location_long`. It does not modify the database. Never commit connection strings or credentials, and only use records you are permitted to display.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Demo[Synthetic records] --> Loader[Record loader]
+  Mongo[(MongoDB)] --> Loader
+  Loader --> Filter[Filter and coordinate validation]
+  Filter --> UI[Dash table and Plotly charts]
+```
+
+## Tests
+
+```bash
+python -m unittest -v
+```
+
+Tests cover standalone data loading, filter behavior, coordinate validation, empty-result figures and the Dash application layout. GitHub Actions runs the test suite when changes are pushed or proposed.
+
+## Repository guide
+
+| File | Purpose |
+| --- | --- |
+| `dashboard.py` | Standalone, read-only dashboard |
+| `requirements.txt` | Python dependencies |
+| `test_dashboard.py` | Automated tests |
+| `ProjectTwoDashboard.ipynb` | Original academic notebook, preserved for historical context |
+
+The original notebook depended on a separate CRUD module, course dataset and image asset that are not included here. The standalone companion is a later portfolio modernization, documented separately from the original coursework.

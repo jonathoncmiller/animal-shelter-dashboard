@@ -1,50 +1,36 @@
-# Animal Shelter Explorer
+# Animal Shelter Dashboard
 
-An interactive Python dashboard for exploring animal shelter records using Dash, Plotly, and MongoDB. The original notebook was developed during SNHU CS-340; the standalone companion demonstrates the same data exploration concepts with a modern, reproducible synthetic-data demo.
+A Python dashboard for looking through animal shelter records. You can filter by animal type, search by breed, and see the results in a table, a bar chart and a map.
 
-## What it does
+This started as a notebook for my CS-340 class at SNHU. `dashboard.py` was added later so the project can run without the class database.
 
-- Browse animal records in a sortable table.
-- Filter by animal type and search breeds.
-- Visualize breed frequencies and record locations.
-- Run immediately with fictional example records, or connect to a MongoDB collection you control.
+## Run it
 
-The demo records and coordinates are synthetic; this tool is illustrative and does not make real-world rescue suitability recommendations.
-
-## Quick start
-
-Requires Python 3.10 or later; CI uses Python 3.12.
+You need Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
-# Activate the virtual environment for your platform
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python dashboard.py
 ```
 
-Open `http://127.0.0.1:8050` in your browser. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`; on macOS/Linux, use `source .venv/bin/activate`. No database or credentials are required for demo mode.
+Then open http://127.0.0.1:8050.
 
-## Optional MongoDB connection
+It uses a few made-up records by default, so you don't need a database.
 
-Set the following environment variables locally, using an account with read-only access to your own data:
+## Use your own MongoDB data
 
-| Variable | Default | Purpose |
+Set these environment variables before starting it:
+
+| Variable | Default | What it is |
 | --- | --- | --- |
-| `MONGODB_URI` | Unset | MongoDB connection string; unset enables synthetic demo |
+| `MONGODB_URI` | none | Your connection string |
 | `MONGODB_DB` | `aac` | Database name |
 | `MONGODB_COLLECTION` | `animals` | Collection name |
 
-The companion reads up to 2,000 records and projects `name`, `animal_type`, `breed`, `outcome_type`, `location_lat`, and `location_long`. It does not modify the database. Never commit connection strings or credentials, and only use records you are permitted to display.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  Demo[Synthetic records] --> Loader[Record loader]
-  Mongo[(MongoDB)] --> Loader
-  Loader --> Filter[Filter and coordinate validation]
-  Filter --> UI[Dash table and Plotly charts]
-```
+It loads up to 2,000 records and only reads from the database. Don't commit your connection string.
 
 ## Tests
 
@@ -52,15 +38,10 @@ flowchart LR
 python -m unittest -v
 ```
 
-Tests cover standalone data loading, filter behavior, coordinate validation, empty-result figures and the Dash application layout. GitHub Actions runs the test suite when changes are pushed or proposed.
+The tests cover the sample data, filters, map coordinates, empty results and page layout. They also run on GitHub with each push.
 
-## Repository guide
+## Files
 
-| File | Purpose |
-| --- | --- |
-| `dashboard.py` | Standalone, read-only dashboard |
-| `requirements.txt` | Python dependencies |
-| `test_dashboard.py` | Automated tests |
-| `ProjectTwoDashboard.ipynb` | Original academic notebook, preserved for historical context |
-
-The original notebook depended on a separate CRUD module, course dataset and image asset that are not included here. The standalone companion is a later portfolio modernization, documented separately from the original coursework.
+- `dashboard.py`: the dashboard
+- `test_dashboard.py`: the tests
+- `ProjectTwoDashboard.ipynb`: my original class notebook. It won't run by itself because the class dataset, database module and image aren't included.

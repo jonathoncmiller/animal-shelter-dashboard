@@ -70,9 +70,9 @@ def figures(rows: list[dict[str, Any]]) -> tuple[go.Figure, go.Figure]:
 def create_app() -> Dash:
     records, mode = load_records()
     types = sorted({str(row["animal_type"]) for row in records if row.get("animal_type")})
-    app = Dash(__name__, title="Animal Shelter Explorer")
+    app = Dash(__name__, title="Animal Shelter Dashboard")
     app.layout = html.Main([
-        html.H1("Animal Shelter Explorer"),
+        html.H1("Animal Shelter Dashboard"),
         html.P(mode + " | Portfolio demo; not an operational rescue recommendation tool."),
         html.Div([
             html.Div([html.Label("Animal type"), dcc.Dropdown(["All", *types], "All", id="animal-type", clearable=False)], style={"minWidth": "180px", "flex": "1"}),
